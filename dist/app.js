@@ -1,3 +1,39 @@
+const CARE_ICON_PATHS = {
+  building:'<path d="M3 10l9-7 9 7v11H3zM9 21v-6h6v6M7 11h1m8 0h1"/>',
+  clipboard:'<rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1" fill="var(--paper)"/><path d="m8 12 2 2 3-4m-5 7h8"/>',
+  book:'<path d="M12 6C8 3 5 4 3 4v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-2 0-5-1-9 2zm0 0v14M6 8l3 1m6 0 3-1M6 12l3 1m6 0 3-1"/>',
+  pressure:'<rect x="3" y="4" width="15" height="14" rx="2"/><path d="M6 10h2l1-2 2 4 2-2h2M8 15h4m6-2h3v7h-6"/>',
+  thermometer:'<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zm2-6v9m4-9h3m-3 3h2"/><circle cx="12" cy="17" r="1"/>',
+  tray:'<rect x="2.5" y="5" width="19" height="14" rx="3"/><circle cx="8" cy="12" r="3"/><path d="M14 9h4m-4 6h4"/>',
+  brush:'<path d="m9 15 9-12 3 3-9 12zm0 0c-4-1-5 4-7 6 5 1 9 0 10-3"/>',
+  scissors:'<circle cx="6" cy="17" r="3"/><circle cx="6" cy="7" r="3"/><path d="m8 9 12 11M8 15 20 4"/>',
+  music:'<path d="M9 18V6l11-2v12M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/>',
+  people:'<circle cx="8" cy="7" r="3"/><circle cx="17" cy="8" r="2.5"/><path d="M2 20v-2a6 6 0 0 1 12 0v2m1-7a5 5 0 0 1 7 5v2"/>',
+  timer:'<circle cx="12" cy="14" r="7"/><path d="M9 3h6m-3 0v4m0 3v4l3 2"/>',
+  alert:'<path d="M12 3 2.5 20h19zm0 6v5m0 3h.01"/>',
+  door:'<path d="M5 21h14V3H5zm4 0V6l7-1v16m-3-8h.01"/>',
+  hygiene:'<path d="M12 3c-2 4-6 7-6 12a6 6 0 0 0 12 0c0-5-4-8-6-12zm-3 12a3 3 0 0 0 3 3"/>',
+  phone:'<path d="M5 3h4l2 5-3 2c1 3 3 5 6 6l2-3 5 2v4c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 2-2Z"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 4h3m4 0h3m-10 3h3"/>',
+  bulb:'<path d="M8 16v-2a6 6 0 1 1 8 0v2zm1 3h6m-5 2h4"/>',
+  cross:'<path d="M12 4v16M4 12h16"/>',
+  skip:'<path d="m4 5 7 7-7 7zm9 0 7 7-7 7z"/>',
+  cart:'<path d="M2 4h3l3 12h11l3-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>'
+};
+const CARE_ICON_ALIASES = {
+  '📋':'clipboard','📝':'clipboard','📖':'book','🌡️':'thermometer','🌡':'thermometer','▣':'pressure',
+  '🤝':'people','🚶':'people','🏃':'people','💪':'people','👥':'people','♿':'people',
+  '⚠️':'alert','🚧':'alert','⚡':'alert','🙅':'alert','🔇':'alert','⏳':'timer','⏩':'skip',
+  '🗓️':'calendar','⚽':'brush','🎨':'brush','✂️':'scissors','🎵':'music','🥣':'tray','🍱':'tray',
+  '🧼':'hygiene','🧹':'hygiene','☎':'phone','🚪':'door','🛒':'cart','🌤️':'building','🌙':'building','💡':'bulb'
+};
+function careIcon(symbol) {
+  const key = CARE_ICON_ALIASES[symbol] || symbol;
+  const path = Object.hasOwn(CARE_ICON_PATHS,key) ? CARE_ICON_PATHS[key] : CARE_ICON_PATHS.clipboard;
+  const tone = key==='alert'?' care-icon-alert':key==='timer'?' care-icon-timer':'';
+  return '<svg class="care-icon'+tone+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+path+'</svg>';
+}
+
 const $=s=>document.querySelector(s), app=$('#app');
 let record={games:0,answers:0,correct:0,lessons:[],wrong:[]};try{Object.assign(record,JSON.parse(localStorage.getItem('care-day-v1')||'{}'))}catch{}function save(){try{localStorage.setItem('care-day-v1',JSON.stringify(record))}catch{}}
 const lessons=[
@@ -12,7 +48,7 @@ function sources(){return `<div class="sources">資料參考與範圍（查核�
 function head(k,t,d){return `<div class="pagehead"><a class="back" href="#home">← 回模擬中心</a><p class="eyebrow">${k}</p><h1>${t}</h1><p class="muted">${d}</p></div>`}
 function lesson(i){if(!record.lessons.includes(i)){record.lessons.push(i);save()}$('#modalbody').innerHTML=`<span class="eyebrow">長照小教室 · ${lessons[i][0]}</span><h2>${lessons[i][1]}</h2><p>${lessons[i][2]}</p><p class="muted">概念學習卡，實務仍須依個別照護計畫與機構流程。</p>`;$('#modal').showModal()}
 $('#closemodal').onclick=()=>$('#modal').close();
-function home(){app.innerHTML=`<section class="hero"><div class="hero-copy"><div class="eyebrow">每一份照顧，都值得好好練習</div><h1>練習照顧，<br>也練習理解一個人。</h1><p>走進照服員的一天，從考照準備到現場判斷。<br>在小小的選擇裡，累積安心照護的能力。</p><div class="hero-actions"><a class="primary" href="#day">開始今天的日照班 ↗</a><a class="secondary" href="#learn">先逛逛小教室</a></div></div><div class="hero-art" aria-label="照服員與長者在溫暖的活動室互動的插畫"><div class="bubble b1">☀ 早安，今天想做點什麼？</div><div class="room"><div class="window"></div><div class="plant">🪴</div><div class="person p1">👵</div><div class="person p2">👴</div><div class="person p3">🧑‍⚕️</div><div class="table"></div></div><div class="bubble b2">♡ 一起慢慢來，就很好。</div></div></section><div class="section-heading"><div><h2>選擇你的照護旅程</h2><span class="muted">三種模式，從準備考試到體驗真實工作節奏。</span></div><span class="eyebrow">CHOOSE YOUR MODE</span></div><div class="cards">${[['📖','01 / PRACTICE','考照練習','依指定 PDF 練習 498 題，保留原題號與答案；術科依108版資料整理7項流程。',['學科練習','術科流程','錯題複習'],'exam','進入考照練習'],['🌤️','02 / DAY CARE','日照的一天','隨機日期與早中下午班段，逐位接待長者，進入空間照護並處理突發事件。',['簡單','中級','困難'],'day','開始日照生活'],['🌙','03 / NURSING HOME','護理之家值班','在八床照護場景中移動值班，處理呼叫、生活照護與紀錄交班。',['白班','小夜','大夜'],'nursing','選擇我的班別']].map(c=>`<article class="card"><div class="card-icon">${c[0]}</div><span class="num">${c[1]}</span><h3>${c[2]}</h3><p>${c[3]}</p><div class="chips">${c[4].map(x=>`<span>${x}</span>`).join('')}</div><a class="primary" href="#${c[5]}">${c[6]} →</a></article>`).join('')}</div><div class="bottom-grid"><a class="banner" href="#activities"><span class="big">🎨</span><div><h3>今天，帶長輩做什麼？</h3><p class="muted">依能力、人力與空間，找到適合的活動提案 →</p></div></a><a class="banner tip" href="#learn"><span class="big">💡</span><div><h3>照護小提醒</h3><p class="muted">先說明、再詢問。讓長者保有選擇的權利。</p></div></a></div>`}
+function home(){app.innerHTML=`<section class="hero"><div class="hero-copy"><div class="eyebrow">每一份照顧，都值得好好練習</div><h1>練習照顧，<br>也練習理解一個人。</h1><p>走進照服員的一天，從考照準備到現場判斷。<br>在小小的選擇裡，累積安心照護的能力。</p><div class="hero-actions"><a class="primary" href="#day">開始今天的日照班 ↗</a><a class="secondary" href="#learn">先逛逛小教室</a></div></div><div class="hero-art" aria-label="照服員與長者在溫暖的活動室互動的插畫"><div class="bubble b1">☀ 早安，今天想做點什麼？</div><div class="room"><div class="window"></div><div class="plant">🪴</div><div class="person p1">👵</div><div class="person p2">👴</div><div class="person p3">🧑‍⚕️</div><div class="table"></div></div><div class="bubble b2">♡ 一起慢慢來，就很好。</div></div></section><div class="section-heading"><div><h2>選擇你的照護旅程</h2><span class="muted">三種模式，從準備考試到體驗真實工作節奏。</span></div><span class="eyebrow">CHOOSE YOUR MODE</span></div><div class="cards">${[['📖','01 / PRACTICE','考照練習','依指定 PDF 練習 498 題，保留原題號與答案；術科依108版資料整理7項流程。',['學科練習','術科流程','錯題複習'],'exam','進入考照練習'],['🌤️','02 / DAY CARE','日照的一天','隨機日期與早中下午班段，逐位接待長者，進入空間照護並處理突發事件。',['簡單','中級','困難'],'day','開始日照生活'],['🌙','03 / NURSING HOME','護理之家值班','在八床照護場景中移動值班，處理呼叫、生活照護與紀錄交班。',['白班','小夜','大夜'],'nursing','選擇我的班別']].map(c=>`<article class="card"><div class="card-icon">${careIcon(c[0])}</div><span class="num">${c[1]}</span><h3>${c[2]}</h3><p>${c[3]}</p><div class="chips">${c[4].map(x=>`<span>${x}</span>`).join('')}</div><a class="primary" href="#${c[5]}">${c[6]} →</a></article>`).join('')}</div><div class="bottom-grid"><a class="banner" href="#activities"><span class="big">${careIcon("brush")}</span><div><h3>今天，帶長輩做什麼？</h3><p class="muted">依能力、人力與空間，找到適合的活動提案 →</p></div></a><a class="banner tip" href="#learn"><span class="big">${careIcon("bulb")}</span><div><h3>照護小提醒</h3><p class="muted">先說明、再詢問。讓長者保有選擇的權利。</p></div></a></div>`}
 const questions=[
 {q:'長者不想參加團體活動，最合適的回應是？',o:['要求跟大家一起，避免影響進度','先了解原因，提供其他參與或休息選擇','直接記錄為不配合，不再詢問'],a:1,l:0,e:'尊重意願並了解原因，可能是不適、疲累或活動不合偏好。以可行選擇支持自主。'},
 {q:'失智長者焦急地說「我要回家找媽媽」，你會先？',o:['反覆糾正他的時間觀念','要求他坐好，不要吵','回應不安，以平穩語氣陪伴並了解需求'],a:2,l:1,e:'先回應情緒，再用簡單提示引導；避免爭辯或強迫承認記憶錯誤。'},
